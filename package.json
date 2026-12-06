@@ -36,6 +36,9 @@
     "eslint": {
       "file-entry-cache": "8.0.0"
     },
+    "latest-version": {
+      "package-json": "7.0.0"
+    },
     "html-select": {
       "minimist": "0.2.4"
     },

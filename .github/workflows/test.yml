@@ -33,6 +33,39 @@ jobs:
           set -e
           test "$status" -eq 1
           grep -F "'valux' is not defined" "$dir/result"
+      - name: Verify registry version lookup
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict')
+          const http = require('node:http')
+          const path = require('node:path')
+          const workshopper = require.resolve('workshopper-adventure/package.json')
+          const latest = require(require.resolve('latest-version', { paths: [path.dirname(workshopper)] }))
+          const requests = []
+          const server = http.createServer((req, res) => {
+            requests.push(req.url)
+            res.setHeader('content-type', 'application/json')
+            if (req.url === '/missing') {
+              res.writeHead(404).end('{"error":"not_found"}')
+              return
+            }
+            res.end(JSON.stringify({ 'dist-tags': { latest: '9.8.7' }, versions: { '9.8.7': { version: '9.8.7' } } }))
+          })
+          server.listen(0, '127.0.0.1', async () => {
+            try {
+              const registryUrl = `http://127.0.0.1:${server.address().port}/`
+              assert.equal(await latest('Example-Package', { registryUrl }), '9.8.7')
+              assert.equal(await latest('@EXAMPLE/Widget', { registryUrl }), '9.8.7')
+              await assert.rejects(latest('missing', { registryUrl }), /Package.*missing.*not.*found/i)
+              assert.deepEqual(requests, ['/example-package', '/@example%2Fwidget', '/missing'])
+            } catch (error) {
+              console.error(error)
+              process.exitCode = 1
+            } finally {
+              server.close()
+            }
+          })
+          NODE
       - name: Verify HTML command line compatibility
         run: |
           dir=$(mktemp -d)
