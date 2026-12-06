@@ -16,6 +16,21 @@ jobs:
           node-version: '22'
       - run: npm install --ignore-scripts
       - run: npm test
+      - name: Verify HTML command line compatibility
+        run: |
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+          node node_modules/html-tokenize/bin/cmd.js -h > "$dir/token-help"
+          diff -u node_modules/html-tokenize/bin/usage.txt "$dir/token-help"
+          node node_modules/html-select/bin/cmd.js -h > "$dir/select-help"
+          diff -u node_modules/html-select/bin/usage.txt "$dir/select-help"
+          printf '<p>hello</p>' > "$dir/input.html"
+          node node_modules/html-tokenize/bin/cmd.js "$dir/input.html" > "$dir/tokens"
+          printf 'hello\n' > "$dir/expected"
+          node node_modules/html-select/bin/cmd.js -r p < "$dir/tokens" > "$dir/actual"
+          diff -u "$dir/expected" "$dir/actual"
+          node node_modules/html-select/bin/cmd.js --raw p < "$dir/tokens" > "$dir/actual"
+          diff -u "$dir/expected" "$dir/actual"
       - name: Verify archive exercise edge cases
         run: |
           dir=$(mktemp -d)

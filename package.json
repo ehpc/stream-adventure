@@ -32,6 +32,14 @@
     "standard-version": "^9.0.0",
     "tape": "^5.0.1"
   },
+  "overrides": {
+    "html-select": {
+      "minimist": "0.2.4"
+    },
+    "html-tokenize": {
+      "minimist": "0.2.4"
+    }
+  },
   "scripts": {
     "lint": "standard",
     "test": "npm run lint && tape test/*.js",
