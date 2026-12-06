@@ -34,7 +34,9 @@
   },
   "overrides": {
     "eslint": {
-      "file-entry-cache": "8.0.0"
+      "file-entry-cache": {
+        "flat-cache": "^4.0.1"
+      }
     },
     "latest-version": {
       "package-json": "7.0.0"
