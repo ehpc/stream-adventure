@@ -26,7 +26,7 @@ jobs:
           diff -u node_modules/html-select/bin/usage.txt "$dir/select-help"
           printf '<p>hello</p>' > "$dir/input.html"
           node node_modules/html-tokenize/bin/cmd.js "$dir/input.html" > "$dir/tokens"
-          printf 'hello\n' > "$dir/expected"
+          printf '<p>\nhello\n</p>\n' > "$dir/expected"
           node node_modules/html-select/bin/cmd.js -r p < "$dir/tokens" > "$dir/actual"
           diff -u "$dir/expected" "$dir/actual"
           node node_modules/html-select/bin/cmd.js --raw p < "$dir/tokens" > "$dir/actual"
