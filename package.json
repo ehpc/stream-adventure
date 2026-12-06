@@ -6,6 +6,9 @@
     "stream-adventure": "bin/cmd.js"
   },
   "main": "index.js",
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
     "chunky": "~0.0.0",
     "clone": "^2.1.2",
@@ -16,7 +19,7 @@
     "provinces": "^1.11.0",
     "split2": "^3.1.1",
     "stream-combiner": "^0.2.1",
-    "tar": "^6.0.1",
+    "tar": "^8.0.2",
     "through2": "^4.0.2",
     "trumpet": "^1.7.0",
     "wordwrap": "~1.0.0",
@@ -25,7 +28,7 @@
     "ws": "^7.3.0"
   },
   "devDependencies": {
-    "standard": "^14.3.3",
+    "standard": "^17.1.2",
     "standard-version": "^9.0.0",
     "tape": "^5.0.1"
   },

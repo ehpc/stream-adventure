@@ -1,0 +1,19 @@
+name: Inspect dependency callers
+on: push
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - name: Inspect vulnerable package call sites
+        run: |
+          node -e 'for (const name of ["html-select", "html-tokenize", "msee", "latest-version", "workshopper-adventure-storage", "tape"]) { const p = require(`${name}/package.json`); console.log(name, p.version, JSON.stringify(p.repository)); }'
+          grep -R -n --include='*.js' -e 'minimist' -e 'marked' -e 'latest-version' -e 'glob' -e 'rimraf' node_modules/html-select node_modules/html-tokenize node_modules/msee node_modules/workshopper-adventure node_modules/workshopper-adventure-storage node_modules/tape
