@@ -9,17 +9,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install scoped candidate
-        run: |
-          printf '{"private":true,"dependencies":{"tape":"5.9.0"},"overrides":{"tape":{"glob":"14.0.6"}}}\n' > package.json
-          npm install --ignore-scripts
-      - name: Verify quoted glob ordering through tape CLI
-        run: |
-          mkdir test
-          printf "global.order = ['a']\nrequire('tape')('a', t => { t.deepEqual(global.order, ['a', 'm', 'z']); t.end() })\n" > test/a.js
-          printf "global.order.push('m')\nrequire('tape')('m', t => { t.deepEqual(global.order, ['a', 'm', 'z']); t.end() })\n" > test/m.js
-          printf "global.order.push('z')\nrequire('tape')('z', t => { t.deepEqual(global.order, ['a', 'm', 'z']); t.end() })\n" > test/z.js
-          npx --no-install tape 'test/*.js'
-      - name: Audit candidate dependencies
-        if: always()
-        run: npm audit
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Inspect project Tape callers and options
+        run: grep -RInE --exclude-dir=.git --include='*.js' --include='*.json' --include='*.md' --include='*.yml' 'tape|npm test|--ignore-pattern|--only|--strict' .
