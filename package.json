@@ -33,6 +33,9 @@
     "tape": "^5.0.1"
   },
   "overrides": {
+    "eslint": {
+      "file-entry-cache": "8.0.0"
+    },
     "html-select": {
       "minimist": "0.2.4"
     },

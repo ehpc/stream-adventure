@@ -16,6 +16,23 @@ jobs:
           node-version: '22'
       - run: npm install --ignore-scripts
       - run: npm test
+      - name: Verify ESLint content cache
+        run: |
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+          printf 'const value = 1; console.log(value);\n' > "$dir/input.js"
+          cp -p "$dir/input.js" "$dir/original"
+          npx --no-install eslint --no-eslintrc --env node,es2022 --rule 'no-undef:error' --cache --cache-strategy content --cache-location "$dir/cache" "$dir/input.js"
+          DEBUG=eslint:cli-engine npx --no-install eslint --no-eslintrc --env node,es2022 --rule 'no-undef:error' --cache --cache-strategy content --cache-location "$dir/cache" "$dir/input.js" 2> "$dir/debug"
+          grep -F "Skipping file since it hasn't changed" "$dir/debug"
+          printf 'const value = 1; console.log(valux);\n' > "$dir/input.js"
+          touch -r "$dir/original" "$dir/input.js"
+          set +e
+          npx --no-install eslint --no-eslintrc --env node,es2022 --rule 'no-undef:error' --cache --cache-strategy content --cache-location "$dir/cache" "$dir/input.js" > "$dir/result"
+          status=$?
+          set -e
+          test "$status" -eq 1
+          grep -F "'valux' is not defined" "$dir/result"
       - name: Verify HTML command line compatibility
         run: |
           dir=$(mktemp -d)
