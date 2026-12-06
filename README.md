@@ -6,7 +6,7 @@ Go on an educational stream adventure!
 
 ## Install
 
-First install [node](http://nodejs.org).
+First install [Node.js 22 or later](https://nodejs.org/).
 
 Once you've installed `node`, you will have an `npm` command.
 
