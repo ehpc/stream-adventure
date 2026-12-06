@@ -1,0 +1,33 @@
+name: Investigate storage distribution
+on: push
+permissions:
+  contents: read
+jobs:
+  storage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install the local backport
+        run: |
+          npm install --ignore-scripts --no-package-lock
+          npm ls workshopper-adventure-storage --all
+      - name: Pack and install without the repository
+        run: |
+          npm pack --ignore-scripts --json > "$RUNNER_TEMP/pack.json"
+          archive=$(node -p "require(process.env.RUNNER_TEMP + '/pack.json')[0].filename")
+          tar -tzf "$archive" | grep -F 'package/vendor/workshopper-adventure-storage/index.js'
+          tar -tzf "$archive" | grep -F 'package/vendor/workshopper-adventure-storage/LICENSE'
+          mkdir "$RUNNER_TEMP/consumer"
+          cd "$RUNNER_TEMP/consumer"
+          npm install --ignore-scripts --no-package-lock "$GITHUB_WORKSPACE/$archive"
+          node "$GITHUB_WORKSPACE/.github/storage-edge.cjs"
+      - name: Run original upstream storage tests
+        run: |
+          npm install --prefix "$RUNNER_TEMP/storage-tools" --no-save --ignore-scripts mocha@11 chai@4 rimraf@3
+          NODE_PATH="$RUNNER_TEMP/storage-tools/node_modules" "$RUNNER_TEMP/storage-tools/node_modules/.bin/mocha" vendor/workshopper-adventure-storage/test/index.js
