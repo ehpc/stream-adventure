@@ -1,32 +1,26 @@
 var spawn = require('child_process').spawn
 var path = require('path')
-var test = require('tape')
+var assert = require('node:assert/strict')
+var test = require('node:test')
 
 var adventures = require('../menu.json')
 adventures.forEach(function (name) {
-  test(name, function (t) {
-    t.plan(2)
+  test(name, async function () {
     var file = name.toLowerCase().replace(/\s+/g, '_') + '.js'
     var solution = path.join(__dirname, 'solutions', file)
-
-    var ps = run(['select', name])
-    ps.on('exit', selected)
-    ps.stderr.pipe(process.stderr)
-
-    function selected (code) {
-      t.equal(code, 0)
-      var ps = run(['verify', solution])
-      ps.on('exit', verified)
-      ps.stderr.pipe(process.stderr)
-    }
-
-    function verified (code) {
-      t.equal(code, 0)
-    }
+    var selected = await run(['select', name])
+    var verified = await run(['verify', solution])
+    assert.equal(selected, 0)
+    assert.equal(verified, 0)
   })
 })
 
 function run (args) {
   args.unshift(path.join(__dirname, '../bin/cmd.js'))
-  return spawn(process.execPath, args)
+  return new Promise(function (resolve, reject) {
+    var ps = spawn(process.execPath, args)
+    ps.once('error', reject)
+    ps.once('exit', resolve)
+    ps.stderr.pipe(process.stderr)
+  })
 }
