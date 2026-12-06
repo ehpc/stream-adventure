@@ -28,12 +28,12 @@ jobs:
           with tarfile.open(sys.argv[1], 'w:gz', format=tarfile.USTAR_FORMAT) as archive:
               directory = tarfile.TarInfo('directory')
               directory.type = tarfile.DIRTYPE
-              directory.size = 2048
-              archive.addfile(directory, io.BytesIO(b'x' * directory.size))
+              archive.addfile(directory)
               link = tarfile.TarInfo('link')
               link.type = tarfile.SYMTYPE
               link.linkname = 'alpha'
-              archive.addfile(link)
+              link.size = 2048
+              archive.addfile(link, io.BytesIO(b'x' * link.size))
               for name, data in [('alpha', b'abc'), ('empty', b''), ('binary', b'\0')]:
                   entry = tarfile.TarInfo(name)
                   entry.size = len(data)
@@ -58,4 +58,14 @@ jobs:
               exit 1
             fi
           done
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
       - run: npm audit
