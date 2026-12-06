@@ -16,4 +16,46 @@ jobs:
           node-version: '22'
       - run: npm install --ignore-scripts
       - run: npm test
+      - name: Verify archive exercise edge cases
+        run: |
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+          python - "$dir/archive.tar.gz" <<'PY'
+          import io
+          import sys
+          import tarfile
+
+          with tarfile.open(sys.argv[1], 'w:gz', format=tarfile.USTAR_FORMAT) as archive:
+              directory = tarfile.TarInfo('directory')
+              directory.type = tarfile.DIRTYPE
+              directory.size = 2048
+              archive.addfile(directory, io.BytesIO(b'x' * directory.size))
+              link = tarfile.TarInfo('link')
+              link.type = tarfile.SYMTYPE
+              link.linkname = 'alpha'
+              archive.addfile(link)
+              for name, data in [('alpha', b'abc'), ('empty', b''), ('binary', b'\0')]:
+                  entry = tarfile.TarInfo(name)
+                  entry.size = len(data)
+                  archive.addfile(entry, io.BytesIO(data))
+          PY
+          printf '900150983cd24fb0d6963f7d28e17f72 alpha\nd41d8cd98f00b204e9800998ecf8427e empty\n93b885adfe0da089cdf634904fd59f71 binary\n' > "$dir/expected"
+          cipher=aes-192-cbc
+          key=123456789012345678901234
+          iv=1234567890123456
+          node -e 'const c = require("crypto").createCipheriv(process.argv[1], process.argv[2], process.argv[3]); require("fs").createReadStream(process.argv[4]).pipe(c).pipe(process.stdout)' "$cipher" "$key" "$iv" "$dir/archive.tar.gz" > "$dir/encrypted"
+          printf 'not an archive' > "$dir/invalid"
+          node -e 'const c = require("crypto").createCipheriv(process.argv[1], process.argv[2], process.argv[3]); require("fs").createReadStream(process.argv[4]).pipe(c).pipe(process.stdout)' "$cipher" "$key" "$iv" "$dir/invalid" > "$dir/invalid-encrypted"
+          for solution in problems/secretz/solution.js test/solutions/secretz.js; do
+            timeout 20s node "$solution" "$cipher" "$key" "$iv" < "$dir/encrypted" > "$dir/actual"
+            diff -u "$dir/expected" "$dir/actual"
+            set +e
+            timeout 20s node "$solution" "$cipher" "$key" "$iv" < "$dir/invalid-encrypted"
+            status=$?
+            set -e
+            if [ "$status" = 0 ] || [ "$status" = 124 ]; then
+              echo "Malformed archive unexpectedly succeeded or timed out" >&2
+              exit 1
+            fi
+          done
       - run: npm audit

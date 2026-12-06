@@ -7,31 +7,31 @@ You will receive the cipher algorithm name as process.argv[2], the cipher key as
 process.argv[3] and the cipher initialization vector as process.argv[4].
 You can pass these arguments directly through to `crypto.createDecipheriv()`.
 
-The `tar` module from npm has a `tar.Parse()` constructor that can unzip gzipped
-tar files automatically ( if detected ) and  emits `entry` events for each file
-in the tar input.
-
-Each `entry` object is a readable stream of the file contents from the archive and:
-
-    `entry.type` is the kind of file ('File', 'Directory', etc)
-    `entry.path` is the file path
-
-Using the tar module looks like:
+The `tar` module from npm can read a gzip-compressed tar stream automatically.
+Its `entries()` function returns an async iterator. Each entry has a `type`, a
+`path`, and a readable `body` stream. Consume a file's body before advancing to
+the next entry; unread bodies are skipped when the iterator advances.
 
 ```js
 const tar = require('tar')
-const parser = new tar.Parse()
-parser.on('entry', function (e) {
-    console.dir(e)
-});
 const fs = require('fs')
-fs.createReadStream('file.tar').pipe(parser)
+
+async function list () {
+    for await (const entry of tar.entries(fs.createReadStream('file.tar.gz'))) {
+        console.log(entry.type, entry.path)
+        if (entry.type === 'File') {
+            for await (const chunk of entry.body) {
+                console.log(chunk)
+            }
+        }
+    }
+}
+
+list().catch(console.error)
 ```
 
-Use `crypto.createHash('md5', { encoding: 'hex' })` to generate a stream that
-outputs a hex md5 hash for the content written to it.
+Use `crypto.createHash('md5')` to generate a hash of the file contents and
+`hash.digest('hex')` to get its hexadecimal representation.
 
-The `concat-stream` module could be useful to concatenate all stream data.
-
-Make sure to run `npm install tar concat-stream` in the directory where your solution
-file lives.
+Make sure to run `npm install tar` in the directory where your solution file
+lives. The current version of `tar` requires Node.js 22 or later.

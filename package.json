@@ -28,7 +28,7 @@
     "ws": "^7.3.0"
   },
   "devDependencies": {
-    "standard": "^14.3.3",
+    "standard": "^17.1.2",
     "standard-version": "^9.0.0",
     "tape": "^5.0.1"
   },
