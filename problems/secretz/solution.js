@@ -1,20 +1,21 @@
 const crypto = require('crypto')
 const tar = require('tar')
-const concat = require('concat-stream')
-
-const parser = new tar.Parse()
-parser.on('entry', function (e) {
-  if (e.type !== 'File') return e.resume()
-
-  const h = crypto.createHash('md5', { encoding: 'hex' })
-  e.pipe(h).pipe(concat(function (hash) {
-    console.log(hash + ' ' + e.path)
-  }))
-})
 
 const cipher = process.argv[2]
 const key = process.argv[3]
 const iv = process.argv[4]
-process.stdin
-  .pipe(crypto.createDecipheriv(cipher, key, iv))
-  .pipe(parser)
+const input = process.stdin.pipe(crypto.createDecipheriv(cipher, key, iv))
+
+async function main () {
+  for await (const entry of tar.entries(input)) {
+    if (entry.type !== 'File') continue
+    const hash = crypto.createHash('md5')
+    for await (const chunk of entry.body) hash.update(chunk)
+    console.log(hash.digest('hex') + ' ' + entry.path)
+  }
+}
+
+main().catch(function (err) {
+  console.error(err)
+  process.exitCode = 1
+})
