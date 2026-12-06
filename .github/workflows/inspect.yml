@@ -17,3 +17,5 @@ jobs:
         run: |
           node -e 'for (const name of ["html-select", "html-tokenize", "msee", "latest-version", "workshopper-adventure-storage", "tape"]) { const p = require(`${name}/package.json`); console.log(name, p.version, JSON.stringify(p.repository)); }'
           grep -R -n --include='*.js' -e 'minimist' -e 'marked' -e 'latest-version' -e 'glob' -e 'rimraf' node_modules/html-select node_modules/html-tokenize node_modules/msee node_modules/workshopper-adventure node_modules/workshopper-adventure-storage node_modules/tape
+          cat node_modules/html-select/bin/cmd.js node_modules/html-tokenize/bin/cmd.js
+          grep -R -n --exclude-dir=node_modules --exclude-dir=.git --include='*.js' --include='*.md' -e 'tar\.Parse' -e 'tar\.create' -e "require('tar')" -e 'require("tar")' -e 'tar\.c(' .
