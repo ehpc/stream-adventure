@@ -32,8 +32,11 @@ jobs:
               link = tarfile.TarInfo('link')
               link.type = tarfile.SYMTYPE
               link.linkname = 'alpha'
-              link.size = 2048
-              archive.addfile(link, io.BytesIO(b'x' * link.size))
+              archive.addfile(link)
+              dump = tarfile.TarInfo('dump')
+              dump.type = b'D'
+              dump.size = 2048
+              archive.addfile(dump, io.BytesIO(b'x' * dump.size))
               for name, data in [('alpha', b'abc'), ('empty', b''), ('binary', b'\0')]:
                   entry = tarfile.TarInfo(name)
                   entry.size = len(data)
